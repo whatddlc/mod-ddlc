@@ -1,0 +1,137 @@
+import { openZip, zipEntryBlob, appendZipEntries } from "./zip.js";
+import { readGame, storeGame, removeGame } from "./local-game.js";
+import { digests, isPortFile } from "./port-files.js";
+
+const fileInput = document.querySelector("#port-zip");
+const status = document.querySelector("#import-status");
+const launch = document.querySelector("#launch");
+const heroPlay = document.querySelector("#hero-play");
+const remove = document.querySelector("#remove-files");
+const patchFiles = ["eg_ren_bonus.rpy", "eg_ren_bonus.rpyc", "eg_ren_sprite.webp",
+  "eg_ren_flustered.webp", "eg_ren_pleased.webp"];
+const registerPwa = '<script>navigator.serviceWorker&&(navigator.serviceWorker.controller||navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"all"}))</script>';
+const supportedSource = "Choose the original EmeraldGreenR web-port ZIP from the linked repository.";
+
+async function digest(blob) {
+  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer()));
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function showReady(ready) {
+  launch.hidden = !ready;
+  remove.hidden = !ready;
+  heroPlay.href = ready ? "./web-port/" : "#play";
+}
+
+async function notifyWorker() {
+  const registration = await navigator.serviceWorker.register("./compat-worker.js", { type: "module" });
+  const worker = registration.active ?? (await navigator.serviceWorker.ready).active;
+  if (!worker) throw new Error("The browser couldn't start the game launcher.");
+  await new Promise((resolve, reject) => {
+    const channel = new MessageChannel();
+    const timeout = setTimeout(() => {
+      channel.port1.close();
+      reject(new Error("The browser launcher didn't respond. Refresh this page and try again."));
+    }, 8000);
+    channel.port1.onmessage = () => {
+      clearTimeout(timeout);
+      channel.port1.close();
+      resolve();
+    };
+    worker.postMessage("reload-local-game", [channel.port2]);
+  });
+}
+
+async function importGame(file) {
+  if (!file) return;
+  fileInput.disabled = true;
+  remove.disabled = true;
+  status.textContent = "Reading your ZIP…";
+  try {
+    if (file.size > 550 * 1024 * 1024) throw new Error("This ZIP is too large for the browser launcher.");
+    const archive = await openZip(file);
+    const entry = [...archive.entries.keys()].find(name => {
+      if (name !== "renpy.js" && !name.endsWith("/renpy.js")) return false;
+      const prefix = name.slice(0, -"renpy.js".length);
+      return archive.entries.has(prefix + "index.html") && archive.entries.has(prefix + "game.zip");
+    });
+    if (!entry) throw new Error(supportedSource);
+    const prefix = entry.slice(0, -"renpy.js".length);
+    const entries = new Map(
+      [...archive.entries].filter(([name]) => name.startsWith(prefix))
+        .map(([name, fileEntry]) => [name.slice(prefix.length), fileEntry])
+        .filter(([name]) => isPortFile(name))
+    );
+
+    status.textContent = "Checking the web-port files…";
+    let gameFile;
+    let html;
+    for (const [name, expected] of Object.entries(digests)) {
+      if (!entries.has(name)) throw new Error(supportedSource);
+      const content = await zipEntryBlob(archive, entries.get(name));
+      if (await digest(content) !== expected) {
+        throw new Error("This ZIP is a different build or already patched. " + supportedSource);
+      }
+      if (name === "game.zip") gameFile = content;
+      if (name === "index.html") html = (await content.text()).replace(registerPwa, "");
+    }
+
+    status.textContent = "Adding Jewlid’s scenes…";
+    const patchResponse = await fetch("./Meet-Jewlid-Web-Mod.zip");
+    if (!patchResponse.ok) throw new Error("The Jewlid patch couldn't be loaded. Refresh and try again.");
+    const patch = await openZip(await patchResponse.blob());
+    const additions = await Promise.all(patchFiles.map(async name => {
+      const patchEntry = patch.entries.get("jewlid-mod/" + name);
+      return {
+        name: "game/" + name,
+        blob: await zipEntryBlob(patch, patchEntry, 1024 * 1024),
+        crc: patchEntry.crc,
+      };
+    }));
+    const gameZip = appendZipEntries(await openZip(gameFile), additions);
+    await notifyWorker();
+    await storeGame({ archive: { blob: file, directoryOffset: archive.directoryOffset }, entries, gameZip, html });
+    await notifyWorker();
+    showReady(true);
+    status.textContent = "Ready. Launch the game and choose New Game.";
+    launch.focus();
+  } catch (error) {
+    status.textContent = error.name === "QuotaExceededError"
+      ? "Your browser ran out of space. Free some storage and try again."
+      : error.message || "The browser couldn't import this ZIP.";
+  } finally {
+    fileInput.value = "";
+    fileInput.disabled = false;
+    remove.disabled = false;
+  }
+}
+
+async function start() {
+  if (!navigator.serviceWorker || !window.indexedDB || !window.DecompressionStream || !crypto.subtle) {
+    status.textContent = "Use a current browser with JavaScript and local site storage enabled.";
+    return;
+  }
+  try {
+    const saved = await readGame();
+    if (saved) {
+      await notifyWorker();
+      showReady(true);
+      status.textContent = "Your web-port files are ready in this browser.";
+    }
+    fileInput.disabled = false;
+  } catch {
+    status.textContent = "This browser couldn't open its local game storage.";
+  }
+}
+fileInput.addEventListener("change", () => importGame(fileInput.files[0]));
+remove.addEventListener("click", async () => {
+  try {
+    await removeGame();
+    await notifyWorker();
+    showReady(false);
+    status.textContent = "Web-port files removed. Your in-game save slots are kept.";
+  } catch {
+    status.textContent = "The browser couldn't remove these files.";
+  }
+});
+start();

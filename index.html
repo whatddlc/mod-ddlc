@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Meet Jewlid, a free fan patch for the DDLC web port. Download the mod and set up your local game.">
+  <meta name="description" content="Play the Meet Jewlid fan mod in the browser using your own files from the EmeraldGreenR DDLC web port.">
   <meta name="theme-color" content="#11182b">
   <title>Meet Jewlid | DDLC Fan Mod</title>
+  <script type="module" src="./browser-launcher.js"></script>
   <style>
     :root {
       color-scheme: dark;
@@ -17,6 +18,7 @@
       --line: #35425d;
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
@@ -25,7 +27,7 @@
       font: 1rem/1.6 system-ui, sans-serif;
     }
     a { color: var(--coral); text-underline-offset: .2em; }
-    a:focus-visible { outline: 3px solid #b7d3ff; outline-offset: 5px; }
+    a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #b7d3ff; outline-offset: 5px; }
     .wrap { width: min(100% - 3rem, 70rem); margin-inline: auto; }
     header, footer {
       display: flex;
@@ -96,21 +98,36 @@
       gap: clamp(1.5rem, 5vw, 4rem);
       padding-block: 3rem;
       border-top: 1px solid var(--line);
+      scroll-margin-top: 1rem;
     }
-    .install p { color: var(--muted); max-width: 44ch; }
-    .steps { margin: 0; padding-left: 1.3rem; min-width: 0; }
-    .steps li { padding: 0 0 1rem .35rem; }
-    .steps li::marker { color: var(--coral); font-weight: 750; }
-    .steps pre {
-      margin: .7rem 0 .15rem;
-      padding: .85rem;
+    .install p { color: var(--muted); max-width: 47ch; }
+    .launcher {
+      padding: clamp(1rem, 3vw, 1.65rem);
       background: var(--panel);
       border: 1px solid var(--line);
-      border-radius: .4rem;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      font-size: .84rem;
+      border-radius: .8rem;
+    }
+    .launcher label { display: block; font-weight: 750; margin-bottom: .6rem; }
+    .launcher input { width: 100%; font: inherit; color: var(--muted); }
+    .launcher input::file-selector-button {
+      border: 1px solid #7b91ba;
+      border-radius: .45rem;
+      padding: .55rem .72rem;
+      margin-right: .65rem;
+      font: inherit;
+      background: #2a3957;
       color: var(--text);
+    }
+    .launcher .status { min-height: 1.55em; margin-block: .7rem 1rem; }
+    .quiet-button {
+      padding: .5rem 0;
+      border: 0;
+      font: inherit;
+      background: transparent;
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: .2em;
+      cursor: pointer;
     }
     footer { color: var(--muted); border-top: 1px solid var(--line); font-size: .88rem; }
     footer p { margin: 0; }
@@ -127,7 +144,7 @@
 <body id="top">
   <header class="wrap">
     <a href="#top" class="brand">Meet Jewlid</a>
-    <nav aria-label="Site"><a href="#install">Install guide</a></nav>
+    <nav aria-label="Site"><a href="#play">Browser launcher</a></nav>
   </header>
   <main class="wrap">
     <section class="hero" aria-labelledby="title">
@@ -136,27 +153,30 @@
         <h1 id="title">Meet <span class="name">Jewlid.</span></h1>
         <p class="intro">A walk home. A ferry booked by mistake. Your answer changes what Jewlid says at the club the next day.</p>
         <div class="actions">
-          <a class="button" href="./Meet-Jewlid-Web-Mod.zip" download>Download the patch</a>
-          <a href="#install">How to play</a>
+          <a id="hero-play" class="button" href="#play">Play in browser</a>
+          <a href="./Meet-Jewlid-Web-Mod.zip" download>Download patch</a>
         </div>
       </div>
       <figure class="art">
         <img src="./jewlid.webp" width="720" height="1080" alt="Jewlid in a coral swim shirt and navy board shorts, reading his black notebook">
       </figure>
     </section>
-    <section class="install" id="install" aria-labelledby="install-title">
+    <section class="install" id="play" aria-labelledby="play-title">
       <div>
-        <h2 id="install-title">Install and play</h2>
-        <p>This free patch is for a local copy of the <a href="https://github.com/EmeraldGreenR/EmeraldGreenR.github.io">EmeraldGreenR web port</a>. Finish the original <a href="https://ddlc.moe/">Doki Doki Literature Club</a> first.</p>
+        <h2 id="play-title">Play the full mod</h2>
+        <p>Finish the original <a href="https://ddlc.moe/">Doki Doki Literature Club</a> first. Then <a href="https://github.com/EmeraldGreenR/EmeraldGreenR.github.io/archive/40a2e9027a8af01198a267323c635ecbbb4874e0.zip">download EmeraldGreenR’s web-port ZIP</a> and select it here.</p>
+        <p>The launcher adds Jewlid in your browser. Your game files stay on your device.</p>
       </div>
-      <ol class="steps">
-        <li>Unzip the patch. Open a terminal in the <code>jewlid-mod</code> folder with Python 3.9 or newer.</li>
-        <li>Replace the example path with the folder containing your local web port. Run both commands.
-          <pre><code>python install.py "/path/to/EmeraldGreenR.github.io"
-python -m http.server 8000 --bind 127.0.0.1 --directory "/path/to/EmeraldGreenR.github.io"</code></pre>
-        </li>
-        <li>Open <a href="http://127.0.0.1:8000/">localhost port 8000</a> in Chrome or Chromium and choose <strong>New Game</strong>.</li>
-      </ol>
+      <div class="launcher">
+        <label for="port-zip">Choose your web-port ZIP</label>
+        <input id="port-zip" type="file" accept=".zip,application/zip" aria-describedby="import-status" disabled>
+        <p id="import-status" class="status" role="status"></p>
+        <div class="actions">
+          <a id="launch" class="button" href="./web-port/" hidden>Launch game</a>
+          <button id="remove-files" type="button" class="quiet-button" hidden>Remove game files from this browser</button>
+        </div>
+        <noscript><p>Enable JavaScript to launch the mod here.</p></noscript>
+      </div>
     </section>
   </main>
   <footer class="wrap">

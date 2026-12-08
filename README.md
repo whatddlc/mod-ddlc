@@ -1,11 +1,11 @@
 # Meet Jewlid
 
-A free, unofficial fan patch for EmeraldGreenR’s Doki Doki Literature Club web port. Meet Jewlid after the first club meeting. The choice you make on the walk home changes the next day’s conversation.
+[Play Meet Jewlid in your browser](https://whatddlc.github.io/mod-ddlc/).
 
-Download and extract `Meet-Jewlid-Web-Mod.zip` to access the patch, source, and setup instructions. The patch runs against a local copy of the [EmeraldGreenR web port](https://github.com/EmeraldGreenR/EmeraldGreenR.github.io). Finish the original [Doki Doki Literature Club](https://ddlc.moe/) before playing.
+Meet Jewlid is a free fan patch for the EmeraldGreenR Doki Doki Literature Club web port. Jewlid meets you on the walk home after the first club meeting, and your answer changes his conversation in the clubroom the next day.
 
-## GitHub Pages
+Finish the original [Doki Doki Literature Club](https://ddlc.moe/) first. [Download EmeraldGreenR’s web-port ZIP](https://github.com/EmeraldGreenR/EmeraldGreenR.github.io/archive/40a2e9027a8af01198a267323c635ecbbb4874e0.zip), select it in the browser launcher, and choose **Launch game**. Your files are read and stored in your browser. The launcher runs the port’s own Ren'Py runtime and inserts the Jewlid patch into the local game archive.
 
-Place the contents of this folder at the root of the `main` branch of a GitHub repository named `mod-ddlc`. In **Settings → Pages**, choose **Deploy from a branch**, then **main** and **/ (root)**. GitHub Pages normally serves the project at `https://YOUR-USERNAME.github.io/mod-ddlc/`.
+The launcher verifies the unmodified web-port build from commit `40a2e9027a8af01198a267323c635ecbbb4874e0`. The downloadable patch also includes the Python installer for players who prefer to set it up locally.
 
-The site contains the original Jewlid sprite, the downloadable patch, and installation instructions. Meet Jewlid is unaffiliated with Team Salvato.
+Meet Jewlid is unaffiliated with Team Salvato.
