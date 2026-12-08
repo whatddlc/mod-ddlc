@@ -9,3 +9,5 @@ Finish the original [Doki Doki Literature Club](https://ddlc.moe/) first. [Downl
 The launcher verifies the unmodified web-port build from commit `40a2e9027a8af01198a267323c635ecbbb4874e0`. The downloadable patch also includes the Python installer for players who prefer to set it up locally.
 
 Meet Jewlid is unaffiliated with Team Salvato.
+
+If browser storage is full, the launcher opens the game in a second tab for the current session. Keep the launcher tab open while playing and select your ZIP again on your next visit.
