@@ -7,6 +7,7 @@ const status = document.querySelector("#import-status");
 const launch = document.querySelector("#launch");
 const heroPlay = document.querySelector("#hero-play");
 const remove = document.querySelector("#remove-files");
+const patchVersion = "club-scenes-1";
 const patchFiles = ["eg_ren_bonus.rpy", "eg_ren_bonus.rpyc", "eg_ren_sprite.webp",
   "eg_ren_flustered.webp", "eg_ren_pleased.webp"];
 const registerPwa = '<script>navigator.serviceWorker&&(navigator.serviceWorker.controller||navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"all"}))</script>';
@@ -47,6 +48,39 @@ async function notifyWorker(record) {
   });
 }
 
+async function addPatch(record, gameFile) {
+  const patchResponse = await fetch(`./Meet-Jewlid-Web-Mod.zip?v=${patchVersion}`);
+  if (!patchResponse.ok) throw new Error("The Jewlid patch couldn't be loaded. Refresh and try again.");
+  const patch = await openZip(await patchResponse.blob());
+  const additions = await Promise.all(patchFiles.map(async name => {
+    const patchEntry = patch.entries.get("jewlid-mod/" + name);
+    return {
+      name: "game/" + name,
+      blob: await zipEntryBlob(patch, patchEntry, 1024 * 1024),
+      crc: patchEntry.crc,
+    };
+  }));
+  const gameZip = appendZipEntries(await openZip(gameFile), additions);
+  return { ...record, gameZip, patchVersion };
+}
+
+async function activateGame(record) {
+  sessionGame = undefined;
+  try {
+    await storeGame(record);
+  } catch (error) {
+    if (error.name !== "QuotaExceededError") throw error;
+    sessionGame = record;
+  }
+  launch.target = sessionGame ? "_blank" : "_self";
+  heroPlay.target = launch.target;
+  await notifyWorker(sessionGame);
+  showReady(true);
+  status.textContent = sessionGame
+    ? "Ready. Launch the game in a new tab. Keep this launcher tab open while playing. Your browser has limited storage, so select the ZIP again next visit."
+    : "Ready. Launch the game and choose New Game.";
+}
+
 async function importGame(file) {
   if (!file) return;
   fileInput.disabled = true;
@@ -82,33 +116,8 @@ async function importGame(file) {
     }
 
     status.textContent = "Adding Jewlid’s scenes…";
-    const patchResponse = await fetch("./Meet-Jewlid-Web-Mod.zip");
-    if (!patchResponse.ok) throw new Error("The Jewlid patch couldn't be loaded. Refresh and try again.");
-    const patch = await openZip(await patchResponse.blob());
-    const additions = await Promise.all(patchFiles.map(async name => {
-      const patchEntry = patch.entries.get("jewlid-mod/" + name);
-      return {
-        name: "game/" + name,
-        blob: await zipEntryBlob(patch, patchEntry, 1024 * 1024),
-        crc: patchEntry.crc,
-      };
-    }));
-    const gameZip = appendZipEntries(await openZip(gameFile), additions);
-    const record = { archive: { blob: file, directoryOffset: archive.directoryOffset }, entries, gameZip, html };
-    sessionGame = undefined;
-    try {
-      await storeGame(record);
-    } catch (error) {
-      if (error.name !== "QuotaExceededError") throw error;
-      sessionGame = record;
-    }
-    launch.target = sessionGame ? "_blank" : "_self";
-    heroPlay.target = launch.target;
-    await notifyWorker(sessionGame);
-    showReady(true);
-    status.textContent = sessionGame
-      ? "Ready. Launch the game in a new tab. Keep this launcher tab open while playing. Your browser has limited storage, so select the ZIP again next visit."
-      : "Ready. Launch the game and choose New Game.";
+    const record = { archive: { blob: file, directoryOffset: archive.directoryOffset }, entries, html };
+    await activateGame(await addPatch(record, gameFile));
     launch.focus();
   } catch (error) {
     status.textContent = error.name === "QuotaExceededError"
@@ -128,14 +137,19 @@ async function start() {
   }
   try {
     const saved = await readGame();
-    if (saved) {
+    if (saved && saved.patchVersion !== patchVersion) {
+      status.textContent = "Updating Jewlid’s scenes…";
+      const gameFile = await zipEntryBlob(saved.archive, saved.entries.get("game.zip"));
+      await activateGame(await addPatch(saved, gameFile));
+    } else if (saved) {
       await notifyWorker();
       showReady(true);
       status.textContent = "Your web-port files are ready in this browser.";
     }
+  } catch (error) {
+    status.textContent = error.message || "This browser couldn't open its local game storage.";
+  } finally {
     fileInput.disabled = false;
-  } catch {
-    status.textContent = "This browser couldn't open its local game storage.";
   }
 }
 fileInput.addEventListener("change", () => importGame(fileInput.files[0]));
