@@ -7,9 +7,13 @@ const status = document.querySelector("#import-status");
 const launch = document.querySelector("#launch");
 const heroPlay = document.querySelector("#hero-play");
 const remove = document.querySelector("#remove-files");
-const patchVersion = "club-scenes-1";
-const patchFiles = ["eg_ren_bonus.rpy", "eg_ren_bonus.rpyc", "eg_ren_sprite.webp",
-  "eg_ren_flustered.webp", "eg_ren_pleased.webp"];
+const patchVersion = "jewlid-wardrobe-2";
+const patchFiles = [
+  "eg_ren_bonus.rpy", "eg_ren_bonus.rpyc", "eg_ren_sprite.webp",
+  "eg_ren_flustered.webp", "eg_ren_pleased.webp",
+  ...["reading", "flustered", "pleased", "guarded", "worried", "delighted"]
+    .map(pose => `eg_ren_uniform_${pose}.webp`),
+];
 const registerPwa = '<script>navigator.serviceWorker&&(navigator.serviceWorker.controller||navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"all"}))</script>';
 const supportedSource = "Choose the original EmeraldGreenR web-port ZIP from the linked repository.";
 let sessionGame;

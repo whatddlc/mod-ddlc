@@ -41,7 +41,10 @@ async function respond(request, name) {
     return new Response("Choose your web-port ZIP before starting.", { status: 404 });
   }
   if (name === "index.html") {
-    return new Response(record.html, {
+    const wardrobeUrl = new URL("jewlid-wardrobe.js", base);
+    wardrobeUrl.searchParams.set("v", record.patchVersion);
+    const html = record.html.replace("</body>", `<script src="${wardrobeUrl.pathname}${wardrobeUrl.search}"></script></body>`);
+    return new Response(html, {
       headers: {
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "no-store",
