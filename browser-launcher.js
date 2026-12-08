@@ -11,6 +11,11 @@ const patchFiles = ["eg_ren_bonus.rpy", "eg_ren_bonus.rpyc", "eg_ren_sprite.webp
   "eg_ren_flustered.webp", "eg_ren_pleased.webp"];
 const registerPwa = '<script>navigator.serviceWorker&&(navigator.serviceWorker.controller||navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"all"}))</script>';
 const supportedSource = "Choose the original EmeraldGreenR web-port ZIP from the linked repository.";
+let sessionGame;
+
+navigator.serviceWorker?.addEventListener("message", event => {
+  if (event.data === "request-session-game") event.ports[0]?.postMessage(sessionGame ?? null);
+});
 
 async function digest(blob) {
   const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer()));
@@ -23,7 +28,7 @@ function showReady(ready) {
   heroPlay.href = ready ? "./web-port/" : "#play";
 }
 
-async function notifyWorker() {
+async function notifyWorker(record) {
   const registration = await navigator.serviceWorker.register("./compat-worker.js", { type: "module" });
   const worker = registration.active ?? (await navigator.serviceWorker.ready).active;
   if (!worker) throw new Error("The browser couldn't start the game launcher.");
@@ -38,7 +43,7 @@ async function notifyWorker() {
       channel.port1.close();
       resolve();
     };
-    worker.postMessage("reload-local-game", [channel.port2]);
+    worker.postMessage({ type: "reload-local-game", record }, [channel.port2]);
   });
 }
 
@@ -89,11 +94,21 @@ async function importGame(file) {
       };
     }));
     const gameZip = appendZipEntries(await openZip(gameFile), additions);
-    await notifyWorker();
-    await storeGame({ archive: { blob: file, directoryOffset: archive.directoryOffset }, entries, gameZip, html });
-    await notifyWorker();
+    const record = { archive: { blob: file, directoryOffset: archive.directoryOffset }, entries, gameZip, html };
+    sessionGame = undefined;
+    try {
+      await storeGame(record);
+    } catch (error) {
+      if (error.name !== "QuotaExceededError") throw error;
+      sessionGame = record;
+    }
+    launch.target = sessionGame ? "_blank" : "_self";
+    heroPlay.target = launch.target;
+    await notifyWorker(sessionGame);
     showReady(true);
-    status.textContent = "Ready. Launch the game and choose New Game.";
+    status.textContent = sessionGame
+      ? "Ready. Launch the game in a new tab. Keep this launcher tab open while playing. Your browser has limited storage, so select the ZIP again next visit."
+      : "Ready. Launch the game and choose New Game.";
     launch.focus();
   } catch (error) {
     status.textContent = error.name === "QuotaExceededError"
@@ -127,6 +142,7 @@ fileInput.addEventListener("change", () => importGame(fileInput.files[0]));
 remove.addEventListener("click", async () => {
   try {
     await removeGame();
+    sessionGame = undefined;
     await notifyWorker();
     showReady(false);
     status.textContent = "Web-port files removed. Your in-game save slots are kept.";

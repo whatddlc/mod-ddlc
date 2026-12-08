@@ -9,14 +9,33 @@ let activeRecord;
 self.addEventListener("install", event => event.waitUntil(self.skipWaiting()));
 self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
 self.addEventListener("message", event => {
-  if (event.data === "reload-local-game") {
-    activeRecord = undefined;
+  if (event.data === "reload-local-game" || event.data?.type === "reload-local-game") {
+    activeRecord = event.data.record ? Promise.resolve(event.data.record) : undefined;
     event.ports[0]?.postMessage("ready");
   }
 });
 
+async function getGameRecord() {
+  const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  const launchers = clients.filter(client => new URL(client.url).pathname === base.pathname);
+  const records = await Promise.all(launchers.map(client => new Promise(resolve => {
+    const channel = new MessageChannel();
+    const timeout = setTimeout(() => {
+      channel.port1.close();
+      resolve(null);
+    }, 1500);
+    channel.port1.onmessage = event => {
+      clearTimeout(timeout);
+      channel.port1.close();
+      resolve(event.data);
+    };
+    client.postMessage("request-session-game", [channel.port2]);
+  })));
+  return records.find(Boolean) ?? await readGame();
+}
+
 async function respond(request, name) {
-  const record = await (activeRecord ??= readGame());
+  const record = await (activeRecord ??= getGameRecord());
   if (!record) {
     if (request.mode === "navigate") return Response.redirect(new URL("#play", base), 302);
     return new Response("Choose your web-port ZIP before starting.", { status: 404 });
