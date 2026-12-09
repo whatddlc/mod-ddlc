@@ -7,13 +7,14 @@ const status = document.querySelector("#import-status");
 const launch = document.querySelector("#launch");
 const heroPlay = document.querySelector("#hero-play");
 const remove = document.querySelector("#remove-files");
-const patchVersion = "jewlid-festival-3";
+const patchVersion = "wali-wali-4";
 const patchFiles = [
   "eg_ren_bonus.rpy", "eg_ren_bonus.rpyc", "eg_ren_sprite.webp",
   "eg_ren_flustered.webp", "eg_ren_pleased.webp",
   ...["reading", "flustered", "pleased", "guarded", "worried", "delighted"]
     .map(pose => `eg_ren_uniform_${pose}.webp`),
   "eg_cast_expansion.rpy", "eg_cast_expansion.rpyc",
+  "eg_wali_branding.rpy", "eg_wali_branding.rpyc", "eg_wali_logo.png",
   ...["ash", "milo", "kit", "rory"].flatMap(member =>
     ["idle", "react"].map(pose => `eg_cast_${member}_${pose}.webp`)),
 ];

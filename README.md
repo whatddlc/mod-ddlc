@@ -1,4 +1,4 @@
-# Meet Jewlid
+# Wali Wali Literature Club!
 
 [Play Meet Jewlid in your browser](https://whatddlc.github.io/mod-ddlc/).
 

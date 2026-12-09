@@ -4,6 +4,8 @@ import { zipEntryStream } from "./zip.js";
 
 const base = new URL(self.registration.scope);
 const virtualRoot = new URL("web-port/", base).pathname;
+const badge = new URL("wali-logo.png", base);
+const gameTitle = "Wali Wali Literature Club!";
 let activeRecord;
 
 self.addEventListener("install", event => event.waitUntil(self.skipWaiting()));
@@ -43,7 +45,11 @@ async function respond(request, name) {
   if (name === "index.html") {
     const wardrobeUrl = new URL("jewlid-wardrobe.js", base);
     wardrobeUrl.searchParams.set("v", record.patchVersion);
-    const html = record.html.replace("</body>", `<script src="${wardrobeUrl.pathname}${wardrobeUrl.search}"></script></body>`);
+    const html = record.html
+      .replace(/<title>[^<]*<\/title>/i, `<title>${gameTitle}</title>`)
+      .replace(/<link href=icons\/[^>]+>/g, "")
+      .replace("</head>", `<link href="${badge.pathname}" rel="icon" sizes="512x512" type="image/png"><link href="${badge.pathname}" rel="apple-touch-icon"></head>`)
+      .replace("</body>", `<script src="${wardrobeUrl.pathname}${wardrobeUrl.search}"></script></body>`);
     return new Response(html, {
       headers: {
         "Content-Type": "text/html; charset=utf-8",
@@ -58,6 +64,18 @@ async function respond(request, name) {
     "X-Content-Type-Options": "nosniff",
   };
   const entry = record.entries.get(name);
+  if (name === "manifest.json" && entry) {
+    const manifest = await new Response(await zipEntryStream(record.archive, entry)).json();
+    manifest.name = gameTitle;
+    manifest.short_name = "Wali Wali";
+    manifest.icons = [{ src: badge.pathname, sizes: "512x512", type: "image/png", purpose: "any" }];
+    return Response.json(manifest, {
+      headers: { ...headers, "Content-Type": "application/manifest+json" },
+    });
+  }
+  if (name === "web-icon.png" || /^icons\/icon-\d+x\d+(?:-maskable)?\.png$/.test(name)) {
+    return Response.redirect(badge, 302);
+  }
   if (name === "game.zip") {
     headers["Content-Type"] = "application/zip";
     headers["Content-Length"] = record.gameZip.size;
