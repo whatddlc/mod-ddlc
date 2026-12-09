@@ -7,7 +7,7 @@ const status = document.querySelector("#import-status");
 const launch = document.querySelector("#launch");
 const heroPlay = document.querySelector("#hero-play");
 const remove = document.querySelector("#remove-files");
-const patchVersion = "wali-full-poses-6";
+const patchVersion = "wali-profile-necks-8";
 const poseMembers = ["jewlid", "ash", "milo", "kit", "rory", "jewlid_classic"];
 const patchFiles = [
   "eg_ren_bonus.rpy", "eg_ren_bonus.rpyc", "eg_ren_sprite.webp",
