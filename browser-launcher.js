@@ -7,7 +7,8 @@ const status = document.querySelector("#import-status");
 const launch = document.querySelector("#launch");
 const heroPlay = document.querySelector("#hero-play");
 const remove = document.querySelector("#remove-files");
-const patchVersion = "wali-wali-4";
+const patchVersion = "wali-full-poses-6";
+const poseMembers = ["jewlid", "ash", "milo", "kit", "rory", "jewlid_classic"];
 const patchFiles = [
   "eg_ren_bonus.rpy", "eg_ren_bonus.rpyc", "eg_ren_sprite.webp",
   "eg_ren_flustered.webp", "eg_ren_pleased.webp",
@@ -15,8 +16,17 @@ const patchFiles = [
     .map(pose => `eg_ren_uniform_${pose}.webp`),
   "eg_cast_expansion.rpy", "eg_cast_expansion.rpyc",
   "eg_wali_branding.rpy", "eg_wali_branding.rpyc", "eg_wali_logo.png",
+  "eg_full_body_poses.rpy", "eg_full_body_poses.rpyc",
   ...["ash", "milo", "kit", "rory"].flatMap(member =>
     ["idle", "react"].map(pose => `eg_cast_${member}_${pose}.webp`)),
+];
+const patchArchives = [
+  { file: "Meet-Jewlid-Web-Mod.zip", members: patchFiles },
+  ...poseMembers.map(member => ({
+    file: `Meet-Jewlid-Poses-${member}.zip`,
+    members: Array.from({ length: 200 }, (_, pose) =>
+      `eg_poses/${member}_${String(pose).padStart(3, "0")}.webp`),
+  })),
 ];
 const registerPwa = '<script>navigator.serviceWorker&&(navigator.serviceWorker.controller||navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"all"}))</script>';
 const supportedSource = "Choose the original EmeraldGreenR web-port ZIP from the linked repository.";
@@ -57,18 +67,26 @@ async function notifyWorker(record) {
 }
 
 async function addPatch(record, gameFile) {
-  const patchResponse = await fetch(`./Meet-Jewlid-Web-Mod.zip?v=${patchVersion}`);
-  if (!patchResponse.ok) throw new Error("The Jewlid patch couldn't be loaded. Refresh and try again.");
-  const patch = await openZip(await patchResponse.blob());
-  const additions = await Promise.all(patchFiles.map(async name => {
-    const patchEntry = patch.entries.get("jewlid-mod/" + name);
-    return {
-      name: "game/" + name,
-      blob: await zipEntryBlob(patch, patchEntry, 1024 * 1024),
-      crc: patchEntry.crc,
-    };
-  }));
-  const gameZip = appendZipEntries(await openZip(gameFile), additions);
+  const game = await openZip(gameFile);
+  const additions = [];
+  for (const [index, { file, members }] of patchArchives.entries()) {
+    if (index > 0) status.textContent = `Loading character poses (${index} of ${poseMembers.length})…`;
+    const response = await fetch(`./${file}?v=${patchVersion}`);
+    if (!response.ok) throw new Error("The game update couldn't be loaded. Refresh and try again.");
+    const patch = await openZip(await response.blob());
+    for (let start = 0; start < members.length; start += 24) {
+      const batch = await Promise.all(members.slice(start, start + 24).map(async name => {
+        const entry = patch.entries.get("jewlid-mod/" + name);
+        return {
+          name: "game/" + name,
+          blob: await zipEntryBlob(patch, entry, 1024 * 1024),
+          crc: entry.crc,
+        };
+      }));
+      additions.push(...batch);
+    }
+  }
+  const gameZip = appendZipEntries(game, additions);
   return { ...record, gameZip, patchVersion };
 }
 
