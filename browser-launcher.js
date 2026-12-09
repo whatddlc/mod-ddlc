@@ -7,12 +7,15 @@ const status = document.querySelector("#import-status");
 const launch = document.querySelector("#launch");
 const heroPlay = document.querySelector("#hero-play");
 const remove = document.querySelector("#remove-files");
-const patchVersion = "jewlid-wardrobe-2";
+const patchVersion = "jewlid-festival-3";
 const patchFiles = [
   "eg_ren_bonus.rpy", "eg_ren_bonus.rpyc", "eg_ren_sprite.webp",
   "eg_ren_flustered.webp", "eg_ren_pleased.webp",
   ...["reading", "flustered", "pleased", "guarded", "worried", "delighted"]
     .map(pose => `eg_ren_uniform_${pose}.webp`),
+  "eg_cast_expansion.rpy", "eg_cast_expansion.rpyc",
+  ...["ash", "milo", "kit", "rory"].flatMap(member =>
+    ["idle", "react"].map(pose => `eg_cast_${member}_${pose}.webp`)),
 ];
 const registerPwa = '<script>navigator.serviceWorker&&(navigator.serviceWorker.controller||navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"all"}))</script>';
 const supportedSource = "Choose the original EmeraldGreenR web-port ZIP from the linked repository.";
