@@ -7,7 +7,7 @@ const status = document.querySelector("#import-status");
 const launch = document.querySelector("#launch");
 const heroPlay = document.querySelector("#hero-play");
 const remove = document.querySelector("#remove-files");
-const patchVersion = "wali-profile-necks-8";
+const patchVersion = "wali-advance-10";
 const poseMembers = ["jewlid", "ash", "milo", "kit", "rory", "jewlid_classic"];
 const patchFiles = [
   "eg_ren_bonus.rpy", "eg_ren_bonus.rpyc", "eg_ren_sprite.webp",
@@ -16,7 +16,7 @@ const patchFiles = [
     .map(pose => `eg_ren_uniform_${pose}.webp`),
   "eg_cast_expansion.rpy", "eg_cast_expansion.rpyc",
   "eg_wali_branding.rpy", "eg_wali_branding.rpyc", "eg_wali_logo.png",
-  "eg_full_body_poses.rpy", "eg_full_body_poses.rpyc",
+  "eg_full_body_poses.rpy", "eg_full_body_poses.rpyc", "eg_advance.rpy", "eg_advance.rpyc",
   ...["ash", "milo", "kit", "rory"].flatMap(member =>
     ["idle", "react"].map(pose => `eg_cast_${member}_${pose}.webp`)),
 ];
