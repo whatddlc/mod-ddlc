@@ -8,7 +8,7 @@ const launch = document.querySelector("#launch");
 const heroPlay = document.querySelector("#hero-play");
 const setup = document.querySelector("#setup");
 const remove = document.querySelector("#remove-files");
-const patchVersion = "wali-aura-20";
+const patchVersion = "wali-aura-21";
 const poseMembers = ["jewlid", "ash", "milo", "kit", "rory", "jewlid_classic", "aura", "bitchash"];
 const patchFiles = [
   "eg_ren_bonus.rpy", "eg_ren_bonus.rpyc", "eg_ren_sprite.webp",
@@ -112,7 +112,16 @@ async function notifyWorker(record) {
 
 async function addPatch(record, gameFile) {
   const game = await openZip(gameFile);
-  const additions = [];
+  // This image is read directly by the chapter script, outside the renderer's
+  // deferred download loop. Include the player's copy in the local game ZIP.
+  const storyImage = "game/hxppy thxughts.png";
+  const storyEntry = record.entries.get(storyImage);
+  if (!storyEntry) throw new Error("The web-port ZIP is missing a chapter image. " + supportedSource);
+  const additions = [{
+    name: storyImage,
+    blob: await zipEntryBlob(record.archive, storyEntry, 1024 * 1024),
+    crc: storyEntry.crc,
+  }];
   for (const [index, { file, members }] of patchArchives.entries()) {
     if (index > 0) status.textContent = `Loading character poses (${index} of ${poseMembers.length})…`;
     const response = await fetch(`./${file}?v=${patchVersion}`);
