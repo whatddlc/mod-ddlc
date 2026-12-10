@@ -7,8 +7,8 @@ const status = document.querySelector("#import-status");
 const launch = document.querySelector("#launch");
 const heroPlay = document.querySelector("#hero-play");
 const remove = document.querySelector("#remove-files");
-const patchVersion = "wali-advance-10";
-const poseMembers = ["jewlid", "ash", "milo", "kit", "rory", "jewlid_classic"];
+const patchVersion = "wali-aura-17";
+const poseMembers = ["jewlid", "ash", "milo", "kit", "rory", "jewlid_classic", "aura", "bitchash"];
 const patchFiles = [
   "eg_ren_bonus.rpy", "eg_ren_bonus.rpyc", "eg_ren_sprite.webp",
   "eg_ren_flustered.webp", "eg_ren_pleased.webp",
@@ -16,7 +16,49 @@ const patchFiles = [
     .map(pose => `eg_ren_uniform_${pose}.webp`),
   "eg_cast_expansion.rpy", "eg_cast_expansion.rpyc",
   "eg_wali_branding.rpy", "eg_wali_branding.rpyc", "eg_wali_logo.png",
-  "eg_full_body_poses.rpy", "eg_full_body_poses.rpyc", "eg_advance.rpy", "eg_advance.rpyc",
+  "eg_full_body_poses.rpy", "eg_full_body_poses.rpyc",
+  "eg_advance.rpy",
+  "eg_advance.rpyc",
+  "eg_cast_cutscenes.rpy",
+  "eg_cast_cutscenes.rpyc",
+  "eg_asherlid.rpy",
+  "eg_asherlid.rpyc",
+  "eg_mr_aura.rpy",
+  "eg_mr_aura.rpyc",
+  "eg_portraits/ash_007.webp",
+  "eg_portraits/ash_011.webp",
+  "eg_portraits/ash_026.webp",
+  "eg_portraits/ash_125.webp",
+  "eg_portraits/ash_closeup_1.webp",
+  "eg_portraits/ash_closeup_2.webp",
+  "eg_portraits/ash_closeup_3.webp",
+  "eg_portraits/aura_full.webp",
+  "eg_portraits/bitchash_close.webp",
+  "eg_portraits/bitchash_full.webp",
+  "eg_portraits/jewlid_052.webp",
+  "eg_portraits/jewlid_063.webp",
+  "eg_portraits/jewlid_072.webp",
+  "eg_portraits/jewlid_093.webp",
+  "eg_portraits/jewlid_133.webp",
+  "eg_portraits/jewlid_classic_052.webp",
+  "eg_portraits/jewlid_classic_063.webp",
+  "eg_portraits/jewlid_classic_072.webp",
+  "eg_portraits/jewlid_classic_093.webp",
+  "eg_portraits/jewlid_classic_133.webp",
+  "eg_portraits/kit_011.webp",
+  "eg_portraits/kit_051.webp",
+  "eg_portraits/kit_063.webp",
+  "eg_portraits/kit_125.webp",
+  "eg_portraits/milo_011.webp",
+  "eg_portraits/milo_051.webp",
+  "eg_portraits/milo_063.webp",
+  "eg_portraits/milo_133.webp",
+  "eg_portraits/milo_closeup_1.webp",
+  "eg_portraits/milo_closeup_2.webp",
+  "eg_portraits/milo_closeup_3.webp",
+  "eg_portraits/rory_closeup_1.webp",
+  "eg_portraits/rory_closeup_2.webp",
+  "eg_portraits/rory_closeup_3.webp",
   ...["ash", "milo", "kit", "rory"].flatMap(member =>
     ["idle", "react"].map(pose => `eg_cast_${member}_${pose}.webp`)),
 ];
