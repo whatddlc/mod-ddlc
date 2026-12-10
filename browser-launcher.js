@@ -8,7 +8,7 @@ const launch = document.querySelector("#launch");
 const heroPlay = document.querySelector("#hero-play");
 const setup = document.querySelector("#setup");
 const remove = document.querySelector("#remove-files");
-const patchVersion = "wali-aura-18";
+const patchVersion = "wali-aura-19";
 const poseMembers = ["jewlid", "ash", "milo", "kit", "rory", "jewlid_classic", "aura", "bitchash"];
 const patchFiles = [
   "eg_ren_bonus.rpy", "eg_ren_bonus.rpyc", "eg_ren_sprite.webp",
