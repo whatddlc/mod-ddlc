@@ -3,186 +3,111 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Play Wali Wali Literature Club in the browser with Jewlid and the new club cast.">
-  <meta name="theme-color" content="#11182b">
-  <title>Wali Wali Literature Club! | Meet Jewlid</title>
+  <meta name="theme-color" content="#111214">
+  <title>Wali Wali Literature Club!</title>
   <link rel="icon" href="./wali-logo.png" sizes="512x512" type="image/png">
-  <script type="module" src="./browser-launcher.js?v=wali-aura-17"></script>
+  <script type="module" src="./browser-launcher.js?v=wali-aura-18"></script>
   <style>
-    :root {
-      color-scheme: dark;
-      --background: #11182b;
-      --panel: #192239;
-      --text: #fff4e5;
-      --muted: #bdc7db;
-      --coral: #ff927f;
-      --line: #35425d;
-    }
+    :root { color-scheme: dark; }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    html { scroll-behavior: smooth; }
     body {
-      margin: 0;
-      background: var(--background);
-      color: var(--text);
-      font: 1rem/1.6 system-ui, sans-serif;
-    }
-    a { color: var(--coral); text-underline-offset: .2em; }
-    a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #b7d3ff; outline-offset: 5px; }
-    .wrap { width: min(100% - 3rem, 70rem); margin-inline: auto; }
-    header, footer {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 1rem;
-      padding-block: 1.15rem;
-    }
-    header { border-bottom: 1px solid var(--line); }
-    .brand { color: var(--text); font-weight: 800; text-decoration: none; }
-    header nav a { font-size: .9rem; color: var(--text); }
-    .hero {
+      min-height: 100svh;
       display: grid;
-      grid-template-columns: 1.04fr .96fr;
-      gap: 2.5rem;
-      align-items: center;
-      padding-block: 3.3rem;
+      align-content: center;
+      margin: 0;
+      padding: 2rem 1.25rem;
+      background: #111214;
+      color: #f5f4f4;
+      font: 1rem/1.55 system-ui, sans-serif;
+      text-align: center;
     }
-    .tag { color: var(--coral); font-size: .8rem; font-weight: 750; text-transform: uppercase; letter-spacing: .12em; }
-    h1, h2 { margin: 0; line-height: 1.02; letter-spacing: -.065em; }
-    h1 { font-size: clamp(3.5rem, 9vw, 7.25rem); }
-    h2 { font-size: clamp(2.6rem, 6vw, 4rem); }
-    .name { display: block; }
-    .intro { font-size: clamp(1rem, 2vw, 1.2rem); max-width: 31ch; color: var(--muted); margin-block: 1.4rem 1.65rem; }
-    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.2rem; }
+    main { width: min(100%, 28rem); margin-inline: auto; }
+    .badge { display: block; margin: 0 auto 1.25rem; }
+    h1 {
+      margin: 0 0 1rem;
+      font-size: clamp(2rem, 8vw, 3rem);
+      font-weight: 650;
+      line-height: 1.12;
+      letter-spacing: -.04em;
+      text-wrap: balance;
+    }
+    p { margin: 0 0 1rem; }
+    a { color: #e5e3e6; text-underline-offset: .2em; }
+    a:hover { color: white; }
+    :focus-visible, input:focus-visible + label {
+      outline: 2px solid #e3bcd2;
+      outline-offset: 4px;
+    }
+    #setup, #import-status { color: #b5b2b8; }
+    #port-zip {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
     .button {
       display: inline-block;
-      padding: .68rem 1.05rem;
-      border-radius: .5rem;
-      background: var(--coral);
-      color: #221722;
+      min-width: 7rem;
+      padding: .65rem 1.2rem;
+      border-radius: 999px;
+      background: #f5f4f4;
+      color: #111214;
+      font-weight: 650;
       text-decoration: none;
-      font-weight: 800;
-      white-space: nowrap;
+      cursor: pointer;
     }
-    .button:hover { background: #ffab9a; }
-    .actions > a:not(.button) { font-weight: 650; color: var(--text); }
-    .art {
-      position: relative;
-      min-width: 0;
-      height: clamp(23rem, 43vw, 32rem);
-      margin: 0;
-      overflow: hidden;
-      isolation: isolate;
-      border: 1px solid var(--line);
-      border-radius: 5rem .9rem 5rem .9rem;
-      background: radial-gradient(ellipse at 55% 45%, #445980 0, #293957 51%, #181f35 100%);
+    input:disabled + label { opacity: .5; cursor: wait; }
+    input:enabled + label:hover, .button[href]:hover {
+      background: #e4dce3;
+      color: #111214;
     }
-    .art::before {
-      content: "";
-      position: absolute;
-      inset: 8% 9% 13%;
-      z-index: -1;
-      border: 1px solid #8296ba65;
-      border-radius: 50%;
+    #import-status {
+      margin: 1rem auto;
+      font-size: .9rem;
     }
-    .art img {
-      position: absolute;
-      top: 1rem;
-      left: 50%;
-      transform: translateX(-50%);
-      height: 124%;
-      width: auto;
+    #import-status:empty { display: none; }
+    footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid #303035;
+      font-size: .85rem;
+      color: #b5b2b8;
     }
-    .install {
-      display: grid;
-      grid-template-columns: .75fr 1.25fr;
-      gap: clamp(1.5rem, 5vw, 4rem);
-      padding-block: 3rem;
-      border-top: 1px solid var(--line);
-      scroll-margin-top: 1rem;
-    }
-    .install p { color: var(--muted); max-width: 47ch; }
-    .launcher {
-      padding: clamp(1rem, 3vw, 1.65rem);
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: .8rem;
-    }
-    .launcher label { display: block; font-weight: 750; margin-bottom: .6rem; }
-    .launcher input { width: 100%; font: inherit; color: var(--muted); }
-    .launcher input::file-selector-button {
-      border: 1px solid #7b91ba;
-      border-radius: .45rem;
-      padding: .55rem .72rem;
-      margin-right: .65rem;
-      font: inherit;
-      background: #2a3957;
-      color: var(--text);
-    }
-    .launcher .status { min-height: 1.55em; margin-block: .7rem 1rem; }
+    footer p { margin-bottom: .55rem; }
+    .links { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1rem; }
     .quiet-button {
-      padding: .5rem 0;
+      padding: 0;
       border: 0;
-      font: inherit;
       background: transparent;
-      color: var(--muted);
+      color: #e5e3e6;
+      font: inherit;
       text-decoration: underline;
       text-underline-offset: .2em;
       cursor: pointer;
     }
-    footer { color: var(--muted); border-top: 1px solid var(--line); font-size: .88rem; }
-    footer p { margin: 0; }
-    @media (max-width: 700px) {
-      .hero, .install { grid-template-columns: 1fr; }
-      .hero { gap: 1.8rem; padding-block: 2rem; }
-      .art { height: clamp(20rem, 88vw, 26rem); border-radius: 3rem .8rem 3rem .8rem; }
-      footer { flex-wrap: wrap; }
-    }
-    @media (max-width: 380px) { .wrap { width: calc(100% - 2rem); } }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    .quiet-button:hover { color: white; }
   </style>
 </head>
-<body id="top">
-  <header class="wrap">
-    <a href="#top" class="brand">Wali Wali Literature Club!</a>
-    <nav aria-label="Site"><a href="#play">Browser launcher</a></nav>
-  </header>
-  <main class="wrap">
-    <section class="hero" aria-labelledby="title">
-      <div>
-        <p class="tag">Unofficial DDLC fan mod</p>
-        <h1 id="title">Meet <span class="name">Jewlid.</span></h1>
-        <p class="intro">Meet Jewlid at the first club meeting, help him untangle a ferry booking, and trade poems on three club days.</p>
-        <div class="actions">
-          <a id="hero-play" class="button" href="#play">Play in browser</a>
-          <a href="https://github.com/whatddlc/mod-ddlc#install-the-standalone-patch">Standalone patch</a>
-        </div>
+<body>
+  <main id="play">
+    <img class="badge" src="./wali-logo.png" alt="" width="64" height="64">
+    <h1>Wali Wali Literature Club!</h1>
+    <div id="setup">
+      <p>Download <a href="https://github.com/EmeraldGreenR/EmeraldGreenR.github.io/archive/40a2e9027a8af01198a267323c635ecbbb4874e0.zip">the web-port ZIP</a> to set up the game.</p>
+      <input id="port-zip" type="file" accept=".zip,application/zip" aria-describedby="import-status" disabled>
+      <label class="button" for="port-zip">Choose ZIP</label>
+    </div>
+    <p id="import-status" role="status"></p>
+    <a id="launch" class="button" href="./web-port/" hidden>Play</a>
+    <noscript><p>Enable JavaScript to launch the game.</p></noscript>
+    <footer>
+      <p>Free fan mod. Play the <a href="https://ddlc.moe/">original DDLC</a> first.</p>
+      <div class="links">
+        <a href="https://github.com/whatddlc/mod-ddlc#install-the-standalone-patch">Standalone patch</a>
+        <button id="remove-files" type="button" class="quiet-button" hidden>Remove game files</button>
       </div>
-      <figure class="art">
-        <img src="./jewlid.webp" width="720" height="1080" alt="Jewlid in a coral swim shirt and navy board shorts, reading his black notebook">
-      </figure>
-    </section>
-    <section class="install" id="play" aria-labelledby="play-title">
-      <div>
-        <h2 id="play-title">Play the full mod</h2>
-        <p>Finish the original <a href="https://ddlc.moe/">Doki Doki Literature Club</a> first. Then <a href="https://github.com/EmeraldGreenR/EmeraldGreenR.github.io/archive/40a2e9027a8af01198a267323c635ecbbb4874e0.zip">download EmeraldGreenR’s web-port ZIP</a> and select it here.</p>
-        <p>The launcher adds Jewlid in your browser. Your game files stay on your device.</p>
-      </div>
-      <div class="launcher">
-        <label for="port-zip">Choose your web-port ZIP</label>
-        <input id="port-zip" type="file" accept=".zip,application/zip" aria-describedby="import-status" disabled>
-        <p id="import-status" class="status" role="status"></p>
-        <div class="actions">
-          <a id="launch" class="button" href="./web-port/" hidden>Launch game</a>
-          <button id="remove-files" type="button" class="quiet-button" hidden>Remove game files from this browser</button>
-        </div>
-        <noscript><p>Enable JavaScript to launch the mod here.</p></noscript>
-      </div>
-    </section>
+    </footer>
   </main>
-  <footer class="wrap">
-    <p>Free fan project unaffiliated with Team Salvato.</p>
-    <a href="#top">Back to top</a>
-  </footer>
 </body>
 </html>

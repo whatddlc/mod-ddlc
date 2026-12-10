@@ -6,8 +6,9 @@ const fileInput = document.querySelector("#port-zip");
 const status = document.querySelector("#import-status");
 const launch = document.querySelector("#launch");
 const heroPlay = document.querySelector("#hero-play");
+const setup = document.querySelector("#setup");
 const remove = document.querySelector("#remove-files");
-const patchVersion = "wali-aura-17";
+const patchVersion = "wali-aura-18";
 const poseMembers = ["jewlid", "ash", "milo", "kit", "rory", "jewlid_classic", "aura", "bitchash"];
 const patchFiles = [
   "eg_ren_bonus.rpy", "eg_ren_bonus.rpyc", "eg_ren_sprite.webp",
@@ -86,7 +87,8 @@ async function digest(blob) {
 function showReady(ready) {
   launch.hidden = !ready;
   remove.hidden = !ready;
-  heroPlay.href = ready ? "./web-port/" : "#play";
+  if (heroPlay) heroPlay.href = ready ? "./web-port/" : "#play";
+  if (setup) setup.hidden = ready;
 }
 
 async function notifyWorker(record) {
@@ -141,7 +143,7 @@ async function activateGame(record) {
     sessionGame = record;
   }
   launch.target = sessionGame ? "_blank" : "_self";
-  heroPlay.target = launch.target;
+  if (heroPlay) heroPlay.target = launch.target;
   await notifyWorker(sessionGame);
   showReady(true);
   status.textContent = sessionGame
@@ -183,7 +185,7 @@ async function importGame(file) {
       if (name === "index.html") html = (await content.text()).replace(registerPwa, "");
     }
 
-    status.textContent = "Adding Jewlid’s scenes…";
+    status.textContent = "Installing Wali Wali…";
     const record = { archive: { blob: file, directoryOffset: archive.directoryOffset }, entries, html };
     await activateGame(await addPatch(record, gameFile));
     launch.focus();
@@ -206,7 +208,7 @@ async function start() {
   try {
     const saved = await readGame();
     if (saved && saved.patchVersion !== patchVersion) {
-      status.textContent = "Updating Jewlid’s scenes…";
+      status.textContent = "Updating Wali Wali…";
       const gameFile = await zipEntryBlob(saved.archive, saved.entries.get("game.zip"));
       await activateGame(await addPatch(saved, gameFile));
     } else if (saved) {
