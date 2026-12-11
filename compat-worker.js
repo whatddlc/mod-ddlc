@@ -5,6 +5,7 @@ import { zipEntryStream } from "./zip.js";
 const base = new URL(self.registration.scope);
 const virtualRoot = new URL("web-port/", base).pathname;
 const badge = new URL("wali-logo.png", base);
+const loadingAnimation = new URL("wali-loading.gif", base);
 const gameTitle = "Wali Wali Literature Club!";
 let activeRecord;
 
@@ -48,6 +49,7 @@ async function respond(request, name) {
     const html = record.html
       .replace(/<title>[^<]*<\/title>/i, `<title>${gameTitle}</title>`)
       .replace(/<link href=icons\/[^>]+>/g, "")
+      .replace("<img id=presplash src=web-presplash.jpg>", `<img id="presplash" src="${loadingAnimation.pathname}" alt="">`)
       .replace("</head>", `<link href="${badge.pathname}" rel="icon" sizes="512x512" type="image/png"><link href="${badge.pathname}" rel="apple-touch-icon"></head>`)
       .replace("</body>", `<script src="${wardrobeUrl.pathname}${wardrobeUrl.search}"></script></body>`);
     return new Response(html, {
