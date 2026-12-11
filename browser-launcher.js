@@ -8,7 +8,7 @@ const launch = document.querySelector("#launch");
 const heroPlay = document.querySelector("#hero-play");
 const setup = document.querySelector("#setup");
 const remove = document.querySelector("#remove-files");
-const patchVersion = "wali-cast-photo-25";
+const patchVersion = "wali-story-routes-26";
 const poseMembers = ["jewlid", "ash", "milo", "kit", "rory", "jewlid_classic", "aura", "bitchash", "kai", "finn", "remy"];
 const patchFiles = [
   "eg_ren_bonus.rpy", "eg_ren_bonus.rpyc", "eg_ren_sprite.webp",
@@ -26,6 +26,8 @@ const patchFiles = [
   "eg_asherlid.rpyc",
   "eg_mr_aura.rpy",
   "eg_mr_aura.rpyc",
+  ...["eg_new_routes", "eg_sidequest_route", "eg_buffering_route", "eg_wifi_route"]
+    .flatMap(script => [`${script}.rpy`, `${script}.rpyc`]),
   "eg_portraits/ash_007.webp",
   "eg_portraits/ash_011.webp",
   "eg_portraits/ash_026.webp",

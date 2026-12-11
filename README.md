@@ -8,6 +8,8 @@ The new cast adds Ash, Milo, and Kit to the regular Natsuki, Sayori, and Monika 
 
 Mr. Sidequest, Sir Buffering, and Professor Wi-Fi join the regular cast in the first club meeting. The main menu groups all ten characters into three rows, with Mr. Sidequest, Sir Buffering, and Professor Wi-Fi at the top. Each member has 200 full-body pose sprites, and speaking characters change poses to suit their lines. Jewlid's original red-shirt outfit has a matching set and can be selected from the game's **≡** menu.
 
+After the first club photo, pick Mr. Sidequest’s lost-and-found exhibit, Sir Buffering’s reading, or Professor Wi-Fi’s poetry library. Each route has 25 scenes across the first meeting, the three poem days, and the festival. Your choices affect the project and its ending. You can also continue with the club’s usual plans.
+
 Finish the original [Doki Doki Literature Club](https://ddlc.moe/) first. [Download EmeraldGreenR’s web-port ZIP](https://github.com/EmeraldGreenR/EmeraldGreenR.github.io/archive/40a2e9027a8af01198a267323c635ecbbb4874e0.zip), select it in the browser launcher, and choose **Launch game**. Your files are read and stored in your browser. The launcher runs the port’s own Ren'Py runtime and inserts the Jewlid patch into the local game archive.
 
 The launcher verifies the unmodified web-port build from commit `40a2e9027a8af01198a267323c635ecbbb4874e0`. It can update the patch using web-port files already stored in your browser. The downloadable patch includes the Python installer for players who prefer to set it up locally.
